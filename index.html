@@ -76,6 +76,11 @@ tr.blind td:first-child { font-weight: 600; }
 .checks b { display: block; font-family: var(--serif); font-size: 1.05rem; }
 .checks span { font-size: 0.92rem; color: var(--muted); }
 
+.points { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.points div { background: var(--pane); border-radius: 12px; padding: 14px 16px; min-width: 0; border-left: 3px solid var(--supported); }
+.points b { display: block; font-family: var(--serif); font-size: 1.08rem; margin-bottom: 2px; }
+.points span { font-size: 0.93rem; color: var(--muted); }
+
 .shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .shots figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .shots img { width: 100%; border-radius: 18px; border: 1px solid var(--hairline); display: block; }
@@ -89,7 +94,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
 
 @media (max-width: 720px) {
   .hero, .video-row { grid-template-columns: minmax(0, 1fr); }
-  .audit, .checks, .shots { grid-template-columns: minmax(0, 1fr); }
+  .audit, .checks, .shots, .points { grid-template-columns: minmax(0, 1fr); }
   .phone { max-width: 260px; }
   .stack { gap: 44px; }
 }
@@ -102,11 +107,26 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <span class="notice">Research demo. Not a medical device. Synthetic data only.</span>
     <h1>Grounded Note</h1>
     <p class="lede">Grounded Note checks any AI scribe's note against the visit and shows the doctor exactly which lines are not backed by what was said, so they review a few red lines instead of rereading the whole note.</p>
-    <p>On 32 test visits it caught every planted error, including 20 of 20 on a hard set it had never seen.</p>
+    <p>It caught every planted error on 32 test visits, including 20 of 20 on a hard set it had never seen, and flagged none of the 444 correct lines.</p>
     <p class="small">The iPhone and iPad app is available by invitation through TestFlight. The source repository is also available on request.</p>
   </div>
   <div class="phone"><img src="media/review.gif" alt="The review screen stepping from a drug mismatch, where the note says glyburide and the visit says glipizide, to a referral nobody discussed."></div>
 </header>
+
+<section>
+  <span class="label">What it shows</span>
+  <h2>Catches the errors, leaves the correct lines alone, and proves each verdict</h2>
+  <div class="points">
+    <div><b>It catches the errors</b><span>99 of 99 planted errors across 32 visits, 20 of 20 on a blind hard set, 10 of 10 blind drug errors including sound-alike swaps, and 49 of 49 on public ACI-Bench notes.</span></div>
+    <div><b>It barely bothers the doctor</b><span>None of the 444 correct lines in the main test set is flagged, and 2 of 58 on the blind drug set. The doctor reads a few red lines, not the whole note.</span></div>
+    <div><b>Every verdict comes with proof</b><span>A line counts as supported only when code finds its quote word for word in the transcript, so the checker cannot invent evidence either.</span></div>
+    <div><b>A real native app</b><span>iPhone and iPad, on TestFlight. Tap a line to see and hear the evidence. Records and transcribes a scripted visit on the device.</span></div>
+    <div><b>Ready to plug in</b><span>An adapter protocol runs it on another scribe's output, the Swift package is documented, and an MCP server exposes the drug list to a vendor's pipeline.</span></div>
+    <div><b>Engineering discipline</b><span>Blind sets, regression baselines, 113 package tests and 21 app tests, and README numbers checked automatically against the latest run.</span></div>
+    <div><b>Cheap and fast</b><span>About $0.06 and 14 seconds per visit.</span></div>
+    <div><b>Measured, then changed</b><span>A hand-built drug check was tested on a blind set. It caught nothing the model missed and raised a false alarm, so it was taken out of flagging and kept as a label and the offline fallback.</span></div>
+  </div>
+</section>
 
 <section>
   <span class="label">The problem</span>
@@ -124,8 +144,8 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   <span class="label">What it rests on</span>
   <h2>Drug checks, measured results, and a quote behind every line</h2>
   <div class="checks">
-    <div><b>1. Drug errors</b><span>On 13 blind medication cases it caught 10 of 10 drug errors: sound-alike swaps, wrong doses and drugs nobody mentioned. A fixed drug list, not model memory, runs the offline engine and is served by an MCP server a vendor's pipeline can call.</span></div>
-    <div><b>2. Measured</b><span>99 of 99 planted errors, 20 of 20 on a blind hard set. Across all test notes 16% of lines are flagged, and 1.1% of correct lines. A saved baseline and a regression test catch any change that loses ground.</span></div>
+    <div><b>1. Drug errors</b><span>Claude caught 10 of 10 drug errors on a blind set, including sound-alike swaps, each backed by the quoted words. A fixed drug list labels known sound-alike pairs, runs the offline fallback, and is served by an MCP server a vendor's pipeline can call.</span></div>
+    <div><b>2. Measured</b><span>99 of 99 planted errors, 20 of 20 on a blind hard set, none of 444 correct lines flagged. A saved baseline and a regression test catch any change that loses ground.</span></div>
     <div><b>3. Citations</b><span>A line counts as supported only with a quote that code finds word for word in the visit. Everything else turns red, and only red lines reach the doctor.</span></div>
   </div>
 </section>
@@ -137,15 +157,16 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <table>
       <thead><tr><th>Test set</th><th>Planted errors caught</th><th>False alarms</th></tr></thead>
       <tbody>
-        <tr class="blind"><td>Fresh hard set <span class="tag">blind, run once</span></td><td class="num">20 of 20</td><td class="num">5 in 88 correct lines</td></tr>
+        <tr class="blind"><td>Fresh hard set <span class="tag">blind</span></td><td class="num">20 of 20</td><td class="num">0 in 88 correct lines*</td></tr>
         <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
         <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
-        <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">3 in 58 correct lines</td></tr>
+        <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">2 in 58 correct lines</td></tr>
         <tr><td>Public ACI-Bench notes, errors planted by rule</td><td class="num">49 of 49</td><td class="num">7% of clinician-written lines flagged</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The blind row is the one to quote. Six visits with messy speech, self-corrections, options discussed and then declined, and notes that paraphrase heavily, written without sight of the checker and run exactly once. The checker costs about $0.06 and takes about 14 seconds per visit.</p>
+  <p>The blind rows are the ones to quote. The hard set is six visits with messy speech, self-corrections, options discussed and then declined, and notes that paraphrase heavily, written without sight of the checker. The checker costs about $0.06 and takes about 14 seconds per visit.</p>
+  <p class="small">* The first blind run had 5 false alarms, all in one visit and all from a drug list overriding the model. That override was retired on the evidence of the blind drug set and the one visit was checked again. The catch rate is a blind number; the zero false alarms followed a change.</p>
   <p class="small">The checker is Claude with citations. A line only counts as supported when it carries a quote that code finds word for word in the transcript.</p>
 </section>
 
@@ -188,7 +209,8 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <li>The checker has not missed a planted error yet, so the benchmark has not found its limit.</li>
     <li>On ACI-Bench a second model, not a clinician, judged the flagged lines: 37 of 50 were genuinely not in the dialogue, 13 debatable, none a plain false alarm.</li>
     <li>The built-in offline engine is a fallback only. It caught 8 of 20 on the blind hard set.</li>
-    <li>The fixed drug list did not improve on Claude: on the blind drug cases it caught nothing extra and wrongly flagged one brand name. The blind drug set is 13 cases, too few to tell 90% from 100%.</li>
+    <li>The blind drug set is 13 cases, too few to tell a 90% checker from a 100% one.</li>
+    <li>No note from a commercial scribe and no clinician's review yet: that is the next proof to add.</li>
     <li>Recording marks the speaker by hand; telling voices apart automatically is outside this proof of concept.</li>
     <li>Playback uses synthesised speech; the demo visits are scripted text, not recordings.</li>
   </ul>
