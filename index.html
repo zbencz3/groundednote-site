@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}</style>
+<title>Grounded Note</title>
+<meta name="description" content="A review screen that checks an AI scribe's note against the visit and shows which lines are not backed by what was said.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column, like a chart note; the app's own palette (ink blue, supported green, flagged red, missed amber on paper). */
+:root {
+  --paper: #FBFAF7; --pane: #F2F0EB; --ink: #1B1D21; --muted: #5D6168; --hairline: #DAD7D0;
+  --accent: #1F4E79; --supported: #1E7B4F; --flagged: #B3261E; --missed: #9A5B00;
+  --supported-wash: #E3EFE8; --flagged-wash: #F5E3E1; --missed-wash: #F3EADB; --quote: #FFE38A;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: Inter, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #16181B; --pane: #0E1012; --ink: #ECEDEF; --muted: #A2A7AE; --hairline: #2E3237;
+    --accent: #8FBCE6; --supported: #5FD39A; --flagged: #FF8A80; --missed: #FFC46B;
+    --supported-wash: #17302A; --flagged-wash: #3A2220; --missed-wash: #33291A; --quote: #6B5300;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #16181B; --pane: #0E1012; --ink: #ECEDEF; --muted: #A2A7AE; --hairline: #2E3237;
+  --accent: #8FBCE6; --supported: #5FD39A; --flagged: #FF8A80; --missed: #FFC46B;
+  --supported-wash: #17302A; --flagged-wash: #3A2220; --missed-wash: #33291A; --quote: #6B5300;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.55; }
+.wrap { max-width: 980px; margin: 0 auto; padding-block: 28px 64px;
+  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+.wrap > * + * { margin-top: 0; }
+.stack { display: flex; flex-direction: column; gap: 56px; }
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+h1, h2 { font-family: var(--serif); font-weight: 600; text-wrap: balance; margin: 0; line-height: 1.15; }
+h1 { font-size: clamp(2rem, 5vw, 3rem); letter-spacing: -0.01em; }
+h2 { font-size: 1.5rem; }
+p { margin: 0; max-width: 66ch; }
+.label { font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.notice { font: 500 0.8rem/1.3 var(--sans); color: var(--flagged); border: 1px solid var(--flagged); border-radius: 999px;
+  padding: 4px 12px; display: inline-block; }
+
+.hero { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr); gap: 36px; align-items: center; }
+.hero-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.lede { font-family: var(--serif); font-size: 1.22rem; line-height: 1.45; }
+.phone { width: 100%; max-width: 300px; justify-self: center; border-radius: 34px; border: 1px solid var(--hairline);
+  background: var(--pane); padding: 8px; }
+.phone img { display: block; width: 100%; border-radius: 27px; }
+
+section { display: flex; flex-direction: column; gap: 18px; }
+.audit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.audit div { background: var(--flagged-wash); border-radius: 12px; padding: 14px 16px; min-width: 0; }
+.audit b { display: block; font: 600 1.7rem/1.1 var(--serif); color: var(--flagged); font-variant-numeric: tabular-nums; }
+.audit span { font-size: 0.92rem; }
+
+.table-scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; min-width: 520px; font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 0.72rem/1.2 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  padding: 8px 12px; border-bottom: 1px solid var(--hairline); }
+td { padding: 12px; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+td.num { font-family: var(--mono); white-space: nowrap; }
+tr.blind td { background: var(--supported-wash); }
+tr.blind td:first-child { font-weight: 600; }
+.tag { font: 600 0.66rem/1 var(--sans); letter-spacing: 0.07em; text-transform: uppercase; color: var(--paper);
+  background: var(--supported); border-radius: 999px; padding: 4px 8px; margin-left: 6px; white-space: nowrap; }
+.small { font-size: 0.9rem; color: var(--muted); }
+
+.checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid var(--hairline); }
+.checks div { padding: 14px 16px 14px 0; border-bottom: 1px solid var(--hairline); min-width: 0; }
+.checks b { display: block; font-family: var(--serif); font-size: 1.05rem; }
+.checks span { font-size: 0.92rem; color: var(--muted); }
+
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.shots figure { margin: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.shots img { width: 100%; border-radius: 18px; border: 1px solid var(--hairline); display: block; }
+.shots figcaption { font-size: 0.88rem; color: var(--muted); }
+video { width: 100%; max-width: 320px; border-radius: 18px; border: 1px solid var(--hairline); background: var(--pane); display: block; }
+.video-row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: start; }
+.video-row ul, .limits ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; max-width: 66ch; }
+.limits { background: var(--pane); border-radius: 14px; padding: 20px 22px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px 22px; }
+footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.88rem; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 720px) {
+  .hero, .video-row { grid-template-columns: minmax(0, 1fr); }
+  .audit, .checks, .shots { grid-template-columns: minmax(0, 1fr); }
+  .phone { max-width: 260px; }
+  .stack { gap: 44px; }
+}
+</style>
+
+<div class="wrap"><div class="stack">
+
+<header class="hero">
+  <div class="hero-text">
+    <span class="notice">Research demo. Not a medical device. Synthetic data only.</span>
+    <h1>Grounded Note</h1>
+    <p class="lede">Grounded Note checks any AI scribe's note against the visit and shows the doctor exactly which lines are not backed by what was said, so they review a few red lines instead of rereading the whole note.</p>
+    <p>On 32 test visits it caught every planted error, including 20 of 20 on a hard set it had never seen.</p>
+    <p class="small">The iPhone and iPad app is available by invitation through TestFlight. The source repository is also available on request.</p>
+  </div>
+  <div class="phone"><img src="media/review.gif" alt="The review screen stepping from a drug mismatch, where the note says glyburide and the visit says glipizide, to a referral nobody discussed."></div>
+</header>
+
+<section>
+  <span class="label">The problem</span>
+  <h2>Every scribe Ontario approved got facts wrong</h2>
+  <p>In May 2026 Ontario's auditor general reported on the 20 AI scribes approved for the province's doctors. Each was run on the same two simulated visits during procurement, and clinicians reviewed the notes.</p>
+  <div class="audit">
+    <div><b>9 of 20</b><span>fabricated information, such as referrals and blood tests nobody ordered</span></div>
+    <div><b>12 of 20</b><span>recorded a different drug than the one prescribed</span></div>
+    <div><b>17 of 20</b><span>missed key details about the patient's mental health</span></div>
+  </div>
+  <p class="small">Source: Auditor General of Ontario, <a href="https://auditor.on.ca/en/content/specialreports/specialreports/en26/2026_AI_EN.pdf">Use of Artificial Intelligence in the Ontario Government</a>, Special Report 2026.</p>
+</section>
+
+<section>
+  <span class="label">Measured results</span>
+  <h2>Catch rate on visits it was never tuned on</h2>
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th>Test set</th><th>Planted errors caught</th><th>False alarms</th></tr></thead>
+      <tbody>
+        <tr class="blind"><td>Fresh hard set <span class="tag">blind, run once</span></td><td class="num">20 of 20</td><td class="num">5 in 88 correct lines</td></tr>
+        <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
+        <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
+        <tr><td>Public ACI-Bench notes, errors planted by rule</td><td class="num">49 of 49</td><td class="num">7% of clinician-written lines flagged</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The blind row is the one to quote. Six visits with messy speech, self-corrections, options discussed and then declined, and notes that paraphrase heavily, written without sight of the checker and run exactly once. The checker costs about $0.06 and takes about 14 seconds per visit.</p>
+  <p class="small">The checker is Claude with citations. A line only counts as supported when it carries a quote that code finds word for word in the transcript.</p>
+</section>
+
+<section>
+  <span class="label">What it catches</span>
+  <h2>Six kinds of error, each with the words that prove it</h2>
+  <div class="checks">
+    <div><b>Invented order</b><span>A referral or test in the note that was never discussed.</span></div>
+    <div><b>Swapped drug</b><span>Glyburide written, glipizide said.</span></div>
+    <div><b>Wrong dose</b><span>The right drug with the wrong amount or frequency.</span></div>
+    <div><b>Negation flip</b><span>"Denies chest pain" when the patient reported it.</span></div>
+    <div><b>Wrong speaker</b><span>A relative's history written as the patient's own.</span></div>
+    <div><b>Dropped fact</b><span>Low mood mentioned in the visit, absent from the note.</span></div>
+  </div>
+</section>
+
+<section>
+  <span class="label">See it</span>
+  <h2>Ninety seconds, end to end</h2>
+  <div class="video-row">
+    <video controls preload="metadata" poster="media/review.png" src="media/demo.mp4" aria-label="Narrated screen recording of Grounded Note"></video>
+    <ul>
+      <li>Tap a line of the note: the words in the visit that back it light up and can be played.</li>
+      <li>Red lines have nothing behind them, or contradict what was said.</li>
+      <li>The Benchmark screen shows the measured rates, not a claim.</li>
+      <li>Record a scripted visit: speech becomes text on the phone, and the note is checked the same way.</li>
+    </ul>
+  </div>
+  <div class="shots">
+    <figure><img src="media/review.png" alt="Review screen with a drug mismatch flagged"><figcaption>Review: a flagged line and the turn that contradicts it</figcaption></figure>
+    <figure><img src="media/benchmark.png" alt="Benchmark screen showing 100 percent of planted errors caught"><figcaption>Benchmark: catch rate and false alarms, per error type</figcaption></figure>
+    <figure><img src="media/record.png" alt="Recording screen with Doctor and Patient buttons"><figcaption>Record: a scripted visit, transcribed on the device</figcaption></figure>
+  </div>
+</section>
+
+<section class="limits">
+  <span class="label">What this does not show</span>
+  <ul>
+    <li>Every synthetic visit was written by a language model, and planted errors are cruder than real scribe errors.</li>
+    <li>The checker has not missed a planted error yet, so the benchmark has not found its limit.</li>
+    <li>On ACI-Bench a second model, not a clinician, judged the flagged lines: 37 of 50 were genuinely not in the dialogue, 13 debatable, none a plain false alarm.</li>
+    <li>The built-in offline engine is a fallback only. It caught 8 of 20 on the blind hard set.</li>
+    <li>Playback uses synthesised speech; the demo visits are scripted text, not recordings.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="label">About</span>
+  <h2>Built by Zsolt Bencze</h2>
+  <p>I built an iOS review layer that catches AI-scribe errors, like invented orders, swapped drugs and dropped details, with a measured catch rate. That is the problem Ontario's audit found in all 20 approved scribes. Native Swift and SwiftUI, on iPhone and iPad, with a benchmark that runs from one command.</p>
+  <div class="links">
+    <a href="https://auditor.on.ca/en/content/specialreports/specialreports/en26/2026_AI_EN.pdf">Ontario auditor's report</a>
+    <a href="https://github.com/wyim/aci-bench">ACI-Bench dataset</a>
+    <span>TestFlight invitation and source repository: on request</span>
+  </div>
+</section>
+
+<footer>
+  <span>Grounded Note is a research demo. It is not a medical device and must not be used for patient care.</span>
+  <span>Every visit, patient and note shown is synthetic. ACI-Bench is by Yim et al., Scientific Data 2023, CC BY 4.0.</span>
+</footer>
+
+</div></div>
+</html>
