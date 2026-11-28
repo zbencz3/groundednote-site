@@ -121,6 +121,16 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
 </section>
 
 <section>
+  <span class="label">What it rests on</span>
+  <h2>Drug checks, measured results, and a quote behind every line</h2>
+  <div class="checks">
+    <div><b>1. Drug errors</b><span>On 13 blind medication cases it caught 10 of 10 drug errors: sound-alike swaps, wrong doses and drugs nobody mentioned. A fixed drug list, not model memory, runs the offline engine and is served by an MCP server a vendor's pipeline can call.</span></div>
+    <div><b>2. Measured</b><span>99 of 99 planted errors, 20 of 20 on a blind hard set. Across all test notes 16% of lines are flagged, and 1.1% of correct lines. A saved baseline and a regression test catch any change that loses ground.</span></div>
+    <div><b>3. Citations</b><span>A line counts as supported only with a quote that code finds word for word in the visit. Everything else turns red, and only red lines reach the doctor.</span></div>
+  </div>
+</section>
+
+<section>
   <span class="label">Measured results</span>
   <h2>Catch rate on visits it was never tuned on</h2>
   <div class="table-scroll">
@@ -130,6 +140,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
         <tr class="blind"><td>Fresh hard set <span class="tag">blind, run once</span></td><td class="num">20 of 20</td><td class="num">5 in 88 correct lines</td></tr>
         <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
         <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
+        <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">3 in 58 correct lines</td></tr>
         <tr><td>Public ACI-Bench notes, errors planted by rule</td><td class="num">49 of 49</td><td class="num">7% of clinician-written lines flagged</td></tr>
       </tbody>
     </table>
@@ -177,6 +188,8 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <li>The checker has not missed a planted error yet, so the benchmark has not found its limit.</li>
     <li>On ACI-Bench a second model, not a clinician, judged the flagged lines: 37 of 50 were genuinely not in the dialogue, 13 debatable, none a plain false alarm.</li>
     <li>The built-in offline engine is a fallback only. It caught 8 of 20 on the blind hard set.</li>
+    <li>The fixed drug list did not improve on Claude: on the blind drug cases it caught nothing extra and wrongly flagged one brand name. The blind drug set is 13 cases, too few to tell 90% from 100%.</li>
+    <li>Recording marks the speaker by hand; telling voices apart automatically is outside this proof of concept.</li>
     <li>Playback uses synthesised speech; the demo visits are scripted text, not recordings.</li>
   </ul>
 </section>
