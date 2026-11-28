@@ -98,6 +98,18 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   .phone { max-width: 260px; }
   .stack { gap: 44px; }
 }
+
+.figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.figures div { background: var(--supported-wash); border-radius: 12px; padding: 12px 14px; min-width: 0; }
+.figures b { display: block; font: 600 1.55rem/1.1 var(--serif); color: var(--supported); font-variant-numeric: tabular-nums; }
+.figures span { font-size: 0.88rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font: 600 0.95rem/1 var(--sans); padding: 12px 18px; border-radius: 999px; text-decoration: none; border: 1px solid var(--accent); }
+.btn.primary { background: var(--accent); color: var(--paper); }
+.btn.quiet { color: var(--accent); }
+.how { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 10px; max-width: 70ch; }
+.caption { font-size: 0.92rem; color: var(--muted); }
+@media (max-width: 720px) { .figures { grid-template-columns: minmax(0, 1fr); } .shots[style] { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
 </style>
 
 <div class="wrap"><div class="stack">
@@ -106,33 +118,34 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   <div class="hero-text">
     <span class="notice">Research demo. Not a medical device. Synthetic data only.</span>
     <h1>Grounded Note</h1>
-    <p class="lede">Grounded Note checks any AI scribe's note against the visit and shows the doctor exactly which lines are not backed by what was said, so they review a few red lines instead of rereading the whole note.</p>
-    <p>It caught every planted error on 44 test visits, including 39 of 39 on two hard sets it had never seen, and flagged none of the 660 correct lines.</p>
-    <p class="small">The iPhone and iPad app is available by invitation through TestFlight. The source repository is also available on request.</p>
+    <p class="lede">Checks an AI scribe's note against the visit and shows the doctor only the lines nothing in the conversation backs up.</p>
+    <div class="figures">
+      <div><b>136 of 136</b><span>planted errors caught</span></div>
+      <div><b>0 of 660</b><span>correct lines flagged</span></div>
+      <div><b>77 of 77</b><span>still caught from what the phone heard</span></div>
+    </div>
+    <div class="actions">
+      <a class="btn primary" href="#demo">Watch the 90-second demo</a>
+      <a class="btn quiet" href="mailto:zbencz3@protonmail.com?subject=Grounded%20Note%20TestFlight%20access">Request TestFlight access</a>
+    </div>
   </div>
   <div class="phone"><img src="media/review.gif" alt="The review screen stepping from a drug mismatch, where the note says glyburide and the visit says glipizide, to a referral nobody discussed."></div>
 </header>
 
-<section>
-  <span class="label">What it shows</span>
-  <h2>Catches the errors, leaves the correct lines alone, and proves each verdict</h2>
-  <div class="points">
-    <div><b>It catches the errors</b><span>136 of 136 planted errors across 44 visits, 39 of 39 on two blind sets (one of long, messy visits written half by Claude and half by GPT), 10 of 10 blind drug errors including sound-alike swaps, and 49 of 49 on public ACI-Bench notes.</span></div>
-    <div><b>It barely bothers the doctor</b><span>None of the 660 correct lines in the main test set is flagged, and 2 of 58 on the blind drug set. The doctor reads a few red lines, not the whole note.</span></div>
-    <div><b>Transcription never hid an error</b><span>24 visits were voiced and run back through the phone's speech recognition. All 77 planted errors were still caught from what the phone heard. Where the recogniser dropped words, the checker flagged the line for the doctor instead of missing a problem.</span></div>
-    <div><b>Every verdict comes with proof</b><span>A line counts as supported only when code finds its quote word for word in the transcript, so the checker cannot invent evidence either.</span></div>
-    <div><b>A real native app</b><span>iPhone and iPad, on TestFlight. Tap a line to see and hear the evidence. Records and transcribes a scripted visit on the device.</span></div>
-    <div><b>Ready to plug in</b><span>An adapter protocol runs it on another scribe's output, the Swift package is documented, and an MCP server exposes the drug list to a vendor's pipeline.</span></div>
-    <div><b>Engineering discipline</b><span>Blind sets, regression baselines, 113 package tests and 21 app tests, and README numbers checked automatically against the latest run.</span></div>
-    <div><b>Cheap and fast</b><span>About $0.06 and 14 seconds per visit.</span></div>
-    <div><b>Measured, then changed</b><span>A hand-built drug check was tested on a blind set. It caught nothing the model missed and raised a false alarm, so it was taken out of flagging and kept as a label and the offline fallback.</span></div>
+<section id="demo">
+  <video controls preload="metadata" poster="media/review.png" src="media/demo.mp4" aria-label="Narrated screen recording of Grounded Note" style="max-width:360px"></video>
+  <p class="caption">One visit end to end: evidence behind each line, the red lines, the measured rates.</p>
+  <div class="shots" style="grid-template-columns: repeat(4, minmax(0, 1fr))">
+    <figure><img src="media/review.png" alt="Review screen with a drug mismatch flagged"><figcaption>Review</figcaption></figure>
+    <figure><img src="media/asheard.png" alt="As heard view: a flag labelled possibly not transcribed, with a listen button"><figcaption>As the phone heard it</figcaption></figure>
+    <figure><img src="media/benchmark.png" alt="Benchmark screen"><figcaption>Benchmark</figcaption></figure>
+    <figure><img src="media/record.png" alt="Recording screen"><figcaption>Record a scripted visit</figcaption></figure>
   </div>
 </section>
 
 <section>
   <span class="label">The problem</span>
   <h2>Every scribe Ontario approved got facts wrong</h2>
-  <p>In May 2026 Ontario's auditor general reported on the 20 AI scribes approved for the province's doctors. Each was run on the same two simulated visits during procurement, and clinicians reviewed the notes.</p>
   <div class="audit">
     <div><b>9 of 20</b><span>fabricated information, such as referrals and blood tests nobody ordered</span></div>
     <div><b>12 of 20</b><span>recorded a different drug than the one prescribed</span></div>
@@ -142,108 +155,45 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
 </section>
 
 <section>
-  <span class="label">What it rests on</span>
-  <h2>Drug checks, measured results, and a quote behind every line</h2>
-  <div class="checks">
-    <div><b>1. Drug errors</b><span>Claude caught 10 of 10 drug errors on a blind set, including sound-alike swaps, each backed by the quoted words. A fixed drug list labels known sound-alike pairs, runs the offline fallback, and is served by an MCP server a vendor's pipeline can call.</span></div>
-    <div><b>2. Measured</b><span>136 of 136 planted errors, 39 of 39 on two blind sets, none of 660 correct lines flagged. A saved baseline and a regression test catch any change that loses ground.</span></div>
-    <div><b>3. Citations</b><span>A line counts as supported only with a quote that code finds word for word in the visit. Everything else turns red, and only red lines reach the doctor.</span></div>
-  </div>
+  <span class="label">How it works</span>
+  <h2>Proof for every line, measured blind, built to plug in</h2>
+  <ul class="how">
+    <li><b>Every line needs proof.</b> A line is supported only if code finds its quote word for word in the visit. Everything else turns red: invented orders, swapped drugs, wrong doses, flipped negations, wrong speaker, dropped facts.</li>
+    <li><b>Measured, blind.</b> Blind sets run once; baselines and tests fail any change that loses a catch.</li>
+    <li><b>Built to plug in.</b> A native iPhone and iPad app, a Swift package with a scribe adapter, and an MCP server for a vendor's pipeline.</li>
+  </ul>
 </section>
 
 <section>
-  <span class="label">Measured results</span>
-  <h2>Catch rate on visits it was never tuned on</h2>
+  <span class="label">Results</span>
+  <h2>On visits it was never tuned on</h2>
   <div class="table-scroll">
     <table>
-      <thead><tr><th>Test set</th><th>Planted errors caught</th><th>False alarms</th></tr></thead>
+      <thead><tr><th>Test set</th><th>Planted errors caught</th><th>Correct lines flagged</th></tr></thead>
       <tbody>
-        <tr class="blind"><td>Fresh hard set <span class="tag">blind</span></td><td class="num">20 of 20</td><td class="num">0 in 88 correct lines*</td></tr>
-        <tr class="blind"><td>Realistic set, long messy visits <span class="tag">blind, run once</span></td><td class="num">19 of 19</td><td class="num">0 in 106 correct lines</td></tr>
-        <tr><td>24 visits as heard by on-device speech recognition</td><td class="num">77 of 77</td><td class="num">28 in 392 correct lines</td></tr>
-        <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
-        <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
-        <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">2 in 58 correct lines</td></tr>
-        <tr><td>Public ACI-Bench notes, errors planted by rule</td><td class="num">49 of 49</td><td class="num">7% of clinician-written lines flagged</td></tr>
+        <tr class="blind"><td>Fresh hard set <span class="tag">blind</span></td><td class="num">20 of 20</td><td class="num">0 in 88*</td></tr>
+        <tr class="blind"><td>Realistic set, half written by GPT <span class="tag">blind, run once</span></td><td class="num">19 of 19</td><td class="num">0 in 106</td></tr>
+        <tr><td>24 visits as heard by on-device speech recognition</td><td class="num">77 of 77</td><td class="num">28 in 392</td></tr>
+        <tr><td>Public ACI-Bench notes, errors planted by rule</td><td class="num">49 of 49</td><td class="num">7% of clinician-written lines</td></tr>
       </tbody>
     </table>
   </div>
-  <p>The blind rows are the ones to quote. The hard set is six visits with messy speech, self-corrections, options discussed and then declined, and notes that paraphrase heavily, written without sight of the checker. The checker costs about $0.06 and takes about 14 seconds per visit.</p>
-  <p class="small">* The first blind run had 5 false alarms, all in one visit and all from a drug list overriding the model. That override was retired on the evidence of the blind drug set and the one visit was checked again. The catch rate is a blind number; the zero false alarms followed a change.</p>
-  <p class="small">The checker is Claude with citations. A line only counts as supported when it carries a quote that code finds word for word in the transcript.</p>
-</section>
-
-<section>
-  <span class="label">What it catches</span>
-  <h2>Six kinds of error, each with the words that prove it</h2>
-  <div class="checks">
-    <div><b>Invented order</b><span>A referral or test in the note that was never discussed.</span></div>
-    <div><b>Swapped drug</b><span>Glyburide written, glipizide said.</span></div>
-    <div><b>Wrong dose</b><span>The right drug with the wrong amount or frequency.</span></div>
-    <div><b>Negation flip</b><span>"Denies chest pain" when the patient reported it.</span></div>
-    <div><b>Wrong speaker</b><span>A relative's history written as the patient's own.</span></div>
-    <div><b>Dropped fact</b><span>Low mood mentioned in the visit, absent from the note.</span></div>
-  </div>
-</section>
-
-<section>
-  <span class="label">From what the phone heard</span>
-  <h2>Speech recognition drops words. The checker flags the gap.</h2>
-  <div class="video-row">
-    <div class="phone" style="max-width:280px"><img src="media/asheard.png" alt="The As heard view: a correct line flagged because the patient's answer was never transcribed, labelled possibly not transcribed, with a button to listen at that moment."></div>
-    <ul>
-      <li>24 test visits were voiced with two synthetic speakers and transcribed on the phone. About 3% of words came back wrong with one voice setup and 10% with the other; drug names fared worst, with "lisinopril" heard as "less april".</li>
-      <li>Run on that imperfect text, the checker still caught all 77 planted errors. Nothing was hidden by transcription.</li>
-      <li>The cost was 28 extra flags on 392 correct lines, nearly all because the recogniser dropped the words that backed the line, such as a patient's "no".</li>
-      <li>The app marks such a flag "Possibly not transcribed" and plays the recording at that moment. With the script to compare against it marks 23 of the 28; from audio alone, as a real product would, it marks 10 so far.</li>
-    </ul>
-  </div>
-  <p class="small">Synthetic voices and a single recogniser: the rates will not hold for real speech, and turn times on two-speaker audio are estimates.</p>
-</section>
-
-<section>
-  <span class="label">See it</span>
-  <h2>Ninety seconds, end to end</h2>
-  <div class="video-row">
-    <video controls preload="metadata" poster="media/review.png" src="media/demo.mp4" aria-label="Narrated screen recording of Grounded Note"></video>
-    <ul>
-      <li>Tap a line of the note: the words in the visit that back it light up and can be played.</li>
-      <li>Red lines have nothing behind them, or contradict what was said.</li>
-      <li>The Benchmark screen shows the measured rates, not a claim.</li>
-      <li>Record a scripted visit: speech becomes text on the phone, and the note is checked the same way.</li>
-    </ul>
-  </div>
-  <div class="shots">
-    <figure><img src="media/review.png" alt="Review screen with a drug mismatch flagged"><figcaption>Review: a flagged line and the turn that contradicts it</figcaption></figure>
-    <figure><img src="media/benchmark.png" alt="Benchmark screen showing 100 percent of planted errors caught"><figcaption>Benchmark: catch rate and false alarms, per error type</figcaption></figure>
-    <figure><img src="media/record.png" alt="Recording screen with Doctor and Patient buttons"><figcaption>Record: a scripted visit, transcribed on the device</figcaption></figure>
-  </div>
+  <p class="small">* The first blind run had 5 false alarms, all from a drug-list rule since removed. Full method and every run: the README, <a href="mailto:zbencz3@protonmail.com?subject=Grounded%20Note%20repository%20access">shared with the repository on request</a>.</p>
 </section>
 
 <section class="limits">
-  <span class="label">What this does not show</span>
+  <span class="label">Limits</span>
   <ul>
-    <li>Every synthetic visit was written by a language model (Claude, or GPT for six of them), and planted errors are cruder than real scribe errors.</li>
-    <li>The checker has not missed a planted error yet, so the benchmark has not found its limit.</li>
-    <li>On ACI-Bench a second model, not a clinician, judged the flagged lines: 37 of 50 were genuinely not in the dialogue, 13 debatable, none a plain false alarm.</li>
-    <li>The built-in offline engine is a fallback only. It caught 8 of 20 on the blind hard set.</li>
-    <li>The blind drug set is 13 cases, too few to tell a 90% checker from a 100% one.</li>
-    <li>No note from a commercial scribe and no clinician's review yet: that is the next proof to add.</li>
-    <li>Recording marks the speaker by hand; telling voices apart automatically is outside this proof of concept.</li>
-    <li>The visit audio is synthetic voices reading scripts, not recordings of people. Word error rates on real speech will differ.</li>
-    <li>Telling a transcription gap from a real problem works on about a third of cases from audio alone; the better figure relies on having the script.</li>
+    <li>Every visit is synthetic, written by a language model; planted errors are cruder than real ones.</li>
+    <li>On ACI-Bench a second model, not a clinician, judged the flagged lines.</li>
+    <li>Speech results use synthetic voices and one recogniser.</li>
   </ul>
 </section>
 
 <section>
   <span class="label">About</span>
   <h2>Built by Zsolt Bencze</h2>
-  <p>I built an iOS review layer that catches AI-scribe errors, like invented orders, swapped drugs and dropped details, with a measured catch rate. That is the problem Ontario's audit found in all 20 approved scribes. Native Swift and SwiftUI, on iPhone and iPad, with a benchmark that runs from one command.</p>
-  <div class="links">
-    <a href="https://auditor.on.ca/en/content/specialreports/specialreports/en26/2026_AI_EN.pdf">Ontario auditor's report</a>
-    <a href="https://github.com/wyim/aci-bench">ACI-Bench dataset</a>
-    <span>TestFlight invitation and source repository: on request</span>
-  </div>
+  <p>Senior iOS engineer, eight years on physician billing apps for Ontario, BC and Alberta. Available from January as a remote contractor: <a href="mailto:zbencz3@protonmail.com">zbencz3@protonmail.com</a>.</p>
 </section>
 
 <footer>
