@@ -107,7 +107,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <span class="notice">Research demo. Not a medical device. Synthetic data only.</span>
     <h1>Grounded Note</h1>
     <p class="lede">Grounded Note checks any AI scribe's note against the visit and shows the doctor exactly which lines are not backed by what was said, so they review a few red lines instead of rereading the whole note.</p>
-    <p>It caught every planted error on 32 test visits, including 20 of 20 on a hard set it had never seen, and flagged none of the 444 correct lines.</p>
+    <p>It caught every planted error on 44 test visits, including 39 of 39 on two hard sets it had never seen, and flagged none of the 660 correct lines.</p>
     <p class="small">The iPhone and iPad app is available by invitation through TestFlight. The source repository is also available on request.</p>
   </div>
   <div class="phone"><img src="media/review.gif" alt="The review screen stepping from a drug mismatch, where the note says glyburide and the visit says glipizide, to a referral nobody discussed."></div>
@@ -117,8 +117,8 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   <span class="label">What it shows</span>
   <h2>Catches the errors, leaves the correct lines alone, and proves each verdict</h2>
   <div class="points">
-    <div><b>It catches the errors</b><span>99 of 99 planted errors across 32 visits, 20 of 20 on a blind hard set, 10 of 10 blind drug errors including sound-alike swaps, and 49 of 49 on public ACI-Bench notes.</span></div>
-    <div><b>It barely bothers the doctor</b><span>None of the 444 correct lines in the main test set is flagged, and 2 of 58 on the blind drug set. The doctor reads a few red lines, not the whole note.</span></div>
+    <div><b>It catches the errors</b><span>136 of 136 planted errors across 44 visits, 39 of 39 on two blind sets (one of long, messy visits written half by Claude and half by GPT), 10 of 10 blind drug errors including sound-alike swaps, and 49 of 49 on public ACI-Bench notes.</span></div>
+    <div><b>It barely bothers the doctor</b><span>None of the 660 correct lines in the main test set is flagged, and 2 of 58 on the blind drug set. The doctor reads a few red lines, not the whole note.</span></div>
     <div><b>Every verdict comes with proof</b><span>A line counts as supported only when code finds its quote word for word in the transcript, so the checker cannot invent evidence either.</span></div>
     <div><b>A real native app</b><span>iPhone and iPad, on TestFlight. Tap a line to see and hear the evidence. Records and transcribes a scripted visit on the device.</span></div>
     <div><b>Ready to plug in</b><span>An adapter protocol runs it on another scribe's output, the Swift package is documented, and an MCP server exposes the drug list to a vendor's pipeline.</span></div>
@@ -145,7 +145,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   <h2>Drug checks, measured results, and a quote behind every line</h2>
   <div class="checks">
     <div><b>1. Drug errors</b><span>Claude caught 10 of 10 drug errors on a blind set, including sound-alike swaps, each backed by the quoted words. A fixed drug list labels known sound-alike pairs, runs the offline fallback, and is served by an MCP server a vendor's pipeline can call.</span></div>
-    <div><b>2. Measured</b><span>99 of 99 planted errors, 20 of 20 on a blind hard set, none of 444 correct lines flagged. A saved baseline and a regression test catch any change that loses ground.</span></div>
+    <div><b>2. Measured</b><span>136 of 136 planted errors, 39 of 39 on two blind sets, none of 660 correct lines flagged. A saved baseline and a regression test catch any change that loses ground.</span></div>
     <div><b>3. Citations</b><span>A line counts as supported only with a quote that code finds word for word in the visit. Everything else turns red, and only red lines reach the doctor.</span></div>
   </div>
 </section>
@@ -158,6 +158,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
       <thead><tr><th>Test set</th><th>Planted errors caught</th><th>False alarms</th></tr></thead>
       <tbody>
         <tr class="blind"><td>Fresh hard set <span class="tag">blind</span></td><td class="num">20 of 20</td><td class="num">0 in 88 correct lines*</td></tr>
+        <tr class="blind"><td>Realistic set, long messy visits <span class="tag">blind, run once</span></td><td class="num">19 of 19</td><td class="num">0 in 106 correct lines</td></tr>
         <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
         <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
         <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">2 in 58 correct lines</td></tr>
@@ -205,7 +206,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
 <section class="limits">
   <span class="label">What this does not show</span>
   <ul>
-    <li>Every synthetic visit was written by a language model, and planted errors are cruder than real scribe errors.</li>
+    <li>Every synthetic visit was written by a language model (Claude, or GPT for six of them), and planted errors are cruder than real scribe errors.</li>
     <li>The checker has not missed a planted error yet, so the benchmark has not found its limit.</li>
     <li>On ACI-Bench a second model, not a clinician, judged the flagged lines: 37 of 50 were genuinely not in the dialogue, 13 debatable, none a plain false alarm.</li>
     <li>The built-in offline engine is a fallback only. It caught 8 of 20 on the blind hard set.</li>
