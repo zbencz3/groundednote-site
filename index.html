@@ -119,6 +119,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
   <div class="points">
     <div><b>It catches the errors</b><span>136 of 136 planted errors across 44 visits, 39 of 39 on two blind sets (one of long, messy visits written half by Claude and half by GPT), 10 of 10 blind drug errors including sound-alike swaps, and 49 of 49 on public ACI-Bench notes.</span></div>
     <div><b>It barely bothers the doctor</b><span>None of the 660 correct lines in the main test set is flagged, and 2 of 58 on the blind drug set. The doctor reads a few red lines, not the whole note.</span></div>
+    <div><b>Transcription never hid an error</b><span>24 visits were voiced and run back through the phone's speech recognition. All 77 planted errors were still caught from what the phone heard. Where the recogniser dropped words, the checker flagged the line for the doctor instead of missing a problem.</span></div>
     <div><b>Every verdict comes with proof</b><span>A line counts as supported only when code finds its quote word for word in the transcript, so the checker cannot invent evidence either.</span></div>
     <div><b>A real native app</b><span>iPhone and iPad, on TestFlight. Tap a line to see and hear the evidence. Records and transcribes a scripted visit on the device.</span></div>
     <div><b>Ready to plug in</b><span>An adapter protocol runs it on another scribe's output, the Swift package is documented, and an MCP server exposes the drug list to a vendor's pipeline.</span></div>
@@ -159,6 +160,7 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
       <tbody>
         <tr class="blind"><td>Fresh hard set <span class="tag">blind</span></td><td class="num">20 of 20</td><td class="num">0 in 88 correct lines*</td></tr>
         <tr class="blind"><td>Realistic set, long messy visits <span class="tag">blind, run once</span></td><td class="num">19 of 19</td><td class="num">0 in 106 correct lines</td></tr>
+        <tr><td>24 visits as heard by on-device speech recognition</td><td class="num">77 of 77</td><td class="num">28 in 392 correct lines</td></tr>
         <tr><td>First hard set</td><td class="num">20 of 20</td><td class="num">0 in 88</td></tr>
         <tr><td>Tidy visits</td><td class="num">28 of 28</td><td class="num">0 in 136</td></tr>
         <tr><td>Drug test set <span class="tag">blind, run once</span></td><td class="num">10 of 10 drug errors</td><td class="num">2 in 58 correct lines</td></tr>
@@ -182,6 +184,21 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <div><b>Wrong speaker</b><span>A relative's history written as the patient's own.</span></div>
     <div><b>Dropped fact</b><span>Low mood mentioned in the visit, absent from the note.</span></div>
   </div>
+</section>
+
+<section>
+  <span class="label">From what the phone heard</span>
+  <h2>Speech recognition drops words. The checker flags the gap.</h2>
+  <div class="video-row">
+    <div class="phone" style="max-width:280px"><img src="media/asheard.png" alt="The As heard view: a correct line flagged because the patient's answer was never transcribed, labelled possibly not transcribed, with a button to listen at that moment."></div>
+    <ul>
+      <li>24 test visits were voiced with two synthetic speakers and transcribed on the phone. About 3% of words came back wrong with one voice setup and 10% with the other; drug names fared worst, with "lisinopril" heard as "less april".</li>
+      <li>Run on that imperfect text, the checker still caught all 77 planted errors. Nothing was hidden by transcription.</li>
+      <li>The cost was 28 extra flags on 392 correct lines, nearly all because the recogniser dropped the words that backed the line, such as a patient's "no".</li>
+      <li>The app marks such a flag "Possibly not transcribed" and plays the recording at that moment. With the script to compare against it marks 23 of the 28; from audio alone, as a real product would, it marks 10 so far.</li>
+    </ul>
+  </div>
+  <p class="small">Synthetic voices and a single recogniser: the rates will not hold for real speech, and turn times on two-speaker audio are estimates.</p>
 </section>
 
 <section>
@@ -213,7 +230,8 @@ footer { border-top: 1px solid var(--hairline); padding-top: 18px; font-size: 0.
     <li>The blind drug set is 13 cases, too few to tell a 90% checker from a 100% one.</li>
     <li>No note from a commercial scribe and no clinician's review yet: that is the next proof to add.</li>
     <li>Recording marks the speaker by hand; telling voices apart automatically is outside this proof of concept.</li>
-    <li>Playback uses synthesised speech; the demo visits are scripted text, not recordings.</li>
+    <li>The visit audio is synthetic voices reading scripts, not recordings of people. Word error rates on real speech will differ.</li>
+    <li>Telling a transcription gap from a real problem works on about a third of cases from audio alone; the better figure relies on having the script.</li>
   </ul>
 </section>
 
